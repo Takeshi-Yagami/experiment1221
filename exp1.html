@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>住宅設備 選択型コンジョイント実験（単純版）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+    .option-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .option-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm">
+          CB
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+            住宅設備の選択型コンジョイント実験
+          </h1>
+          <p class="text-xs text-slate-500">属性・水準ランダム提示（全5タスク）</p>
+        </div>
+      </div>
+      <div id="header-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+        準備中
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- 1. 本実験画面（タスク1〜5） -->
+    <section id="screen-task" class="space-y-6">
+      <!-- 進捗バー -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold mb-2">
+          <span id="task-label" class="text-slate-800">タスク 1 / 5</span>
+          <span id="subject-badge" class="px-2.5 py-0.5 rounded-full text-xs bg-slate-100 text-slate-600"></span>
+        </div>
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="progress-bar" class="bg-slate-900 h-full rounded-full transition-all duration-300" style="width: 20%"></div>
+        </div>
+      </div>
+
+      <!-- 質問文 -->
+      <div class="text-center sm:text-left px-1">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900">
+          以下の2つの住宅設備プランを比較して、最も選びたいものを1つ選択してください。
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          ※各プランの特徴は毎回ランダムに生成されています。
+        </p>
+      </div>
+
+      <!-- 選択肢グリッド（プランA / プランB） -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <!-- プランA -->
+        <button id="btn-choose-a" type="button" class="option-card text-left bg-white rounded-2xl border-2 border-slate-200 hover:border-blue-600 p-5 sm:p-6 flex flex-col justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+              <span class="text-base font-bold text-blue-800">プランA</span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">選択肢 1</span>
+            </div>
+            <dl id="plan-a-list" class="space-y-3 text-xs sm:text-sm">
+              <!-- JSで生成 -->
+            </dl>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <span class="block w-full text-center py-2.5 rounded-xl bg-blue-50 text-blue-700 font-bold text-sm">
+              プランAを選ぶ
+            </span>
+          </div>
+        </button>
+
+        <!-- プランB -->
+        <button id="btn-choose-b" type="button" class="option-card text-left bg-white rounded-2xl border-2 border-slate-200 hover:border-orange-600 p-5 sm:p-6 flex flex-col justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-500">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+              <span class="text-base font-bold text-orange-800">プランB</span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700">選択肢 2</span>
+            </div>
+            <dl id="plan-b-list" class="space-y-3 text-xs sm:text-sm">
+              <!-- JSで生成 -->
+            </dl>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <span class="block w-full text-center py-2.5 rounded-xl bg-orange-50 text-orange-700 font-bold text-sm">
+              プランBを選ぶ
+            </span>
+          </div>
+        </button>
+      </div>
+
+      <!-- どちらも選ばない -->
+      <div class="flex justify-center pt-1">
+        <button id="btn-choose-none" type="button" class="px-8 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm transition cursor-pointer">
+          どちらも選ばない（現状維持）
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 結果・分析用データ画面 -->
+    <section id="screen-results" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-1.5">
+            実験完了
+          </span>
+          <h2 class="text-xl font-bold text-slate-900">回答結果と分析用データ</h2>
+          <p id="result-meta" class="text-xs sm:text-sm text-slate-500 mt-1"></p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button id="btn-download-csv" type="button" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            CSV形式でダウンロード
+          </button>
+          <button id="btn-restart" type="button" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-semibold rounded-xl transition cursor-pointer">
+            最初からやり直す
+          </button>
+        </div>
+      </div>
+
+      <!-- データテーブル（ロング形式：1タスクあたり2行＝A/B） -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200">
+          <h3 class="text-base font-bold text-slate-900">選択型コンジョイント用データ（ロング形式）</h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            各タスクの選択肢（プランA / プランB）ごとに1行で記録しています。Selected = 1 が選ばれたプランです。
+          </p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                <th class="py-3 px-3">Task</th>
+                <th class="py-3 px-3">Alt</th>
+                <th class="py-3 px-3">Selected</th>
+                <th class="py-3 px-3">費用</th>
+                <th class="py-3 px-3">災害</th>
+                <th class="py-3 px-3">安全・手間</th>
+                <th class="py-3 px-3">使い勝手</th>
+              </tr>
+            </thead>
+            <tbody id="result-tbody" class="divide-y divide-slate-200">
+              <!-- JSで生成 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="py-6 text-center text-xs text-slate-400">
+    住宅設備 選択型コンジョイント実験シミュレーター（単一HTML版）
+  </footer>
+
+  <script>
+    // ==============================
+    // 属性と水準の定義（ランダム抽選元）
+    // ==============================
+    const ATTRIBUTES = [
+      {
+        key: 'cost',
+        name: '費用',
+        levels: [
+          { code: 'all', text: '〇 毎月の光熱費が安い ／ × 導入時の初期費用が高い' },
+          { code: 'gas', text: '〇 導入時の初期費用が安い ／ × 毎月の光熱費が高め' }
+        ]
+      },
+      {
+        key: 'disaster',
+        name: '災害',
+        levels: [
+          { code: 'all', text: '〇 タンク内の水を非常用生活用水に使える ／ × 停電すると調理・給湯がすべて止まる' },
+          { code: 'gas', text: '〇 停電時でもガスが使える場合がある ／ × 非常用の備蓄水はない' }
+        ]
+      },
+      {
+        key: 'safety',
+        name: '安全・手間',
+        levels: [
+          { code: 'all', text: '〇 火を使わず火災リスクが低い・掃除が楽 ／ × 故障時の修理代が高め' },
+          { code: 'gas', text: '〇 機器が普及しており修理・交換が安い ／ × 火を使う・掃除の手間がある' }
+        ]
+      },
+      {
+        key: 'usability',
+        name: '使い勝手',
+        levels: [
+          { code: 'all', text: '〇 熱効率が良く室内の空気が汚れない ／ × お湯切れリスク・貯湯タンクの設置場所が必要' },
+          { code: 'gas', text: '〇 お湯切れの心配なし・省スペース ／ × 熱効率がやや劣る' }
+        ]
+      }
+    ];
+
+    const TOTAL_TASKS = 5;
+
+    const state = {
+      subjectId: '',
+      currentTask: 0, // 0 〜 TOTAL_TASKS - 1
+      currentPair: { A: {}, B: {} },
+      records: [] // { task, alt, selected, cost, disaster, safety, usability, ... }
+    };
+
+    // ランダムなプロフィールを生成
+    function generateProfile() {
+      const profile = {};
+      ATTRIBUTES.forEach(attr => {
+        const idx = Math.floor(Math.random() * attr.levels.length);
+        profile[attr.key] = attr.levels[idx];
+      });
+      return profile;
+    }
+
+    // プランAとBが全く同じ組み合わせにならないように生成
+    function generateTaskPair() {
+      const A = generateProfile();
+      let B = generateProfile();
+      let isSame = ATTRIBUTES.every(attr => A[attr.key].code === B[attr.key].code);
+      let guard = 0;
+      while (isSame && guard < 20) {
+        B = generateProfile();
+        isSame = ATTRIBUTES.every(attr => A[attr.key].code === B[attr.key].code);
+        guard++;
+      }
+      return { A, B };
+    }
+
+    function renderProfileList(containerId, profile) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      ATTRIBUTES.forEach(attr => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'bg-slate-50 rounded-xl p-3 border border-slate-100';
+        wrapper.innerHTML = `
+          <dt class="text-[11px] font-bold text-slate-500 mb-1">${attr.name}</dt>
+          <dd class="text-slate-800 leading-relaxed">${profile[attr.key].text}</dd>
+        `;
+        container.appendChild(wrapper);
+      });
+    }
+
+    function renderTask() {
+      const taskNum = state.currentTask + 1;
+      document.getElementById('task-label').textContent = `タスク ${taskNum} / ${TOTAL_TASKS}`;
+      document.getElementById('progress-bar').style.width = `${(taskNum / TOTAL_TASKS) * 100}%`;
+      document.getElementById('header-badge').textContent = `実験中（${state.subjectId}）`;
+
+      state.currentPair = generateTaskPair();
+      renderProfileList('plan-a-list', state.currentPair.A);
+      renderProfileList('plan-b-list', state.currentPair.B);
+    }
+
+    function recordChoice(choice) {
+      const taskNum = state.currentTask + 1;
+
+      ['A', 'B'].forEach(alt => {
+        const prof = state.currentPair[alt];
+        state.records.push({
+          subjectId: state.subjectId,
+          task: taskNum,
+          alt,
+          selected: choice === alt ? 1 : 0,
+          choiceLabel: choice,
+          cost: prof.cost.code,
+          disaster: prof.disaster.code,
+          safety: prof.safety.code,
+          usability: prof.usability.code
+        });
+      });
+
+      state.currentTask++;
+      if (state.currentTask < TOTAL_TASKS) {
+        renderTask();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('screen-task').classList.add('hidden');
+      document.getElementById('screen-results').classList.remove('hidden');
+      document.getElementById('header-badge').textContent = '実験完了';
+      document.getElementById('result-meta').textContent =
+        `被験者ID: ${state.subjectId} ｜ 全${TOTAL_TASKS}タスク（${state.records.length}行のロング形式データ）`;
+
+      const tbody = document.getElementById('result-tbody');
+      tbody.innerHTML = '';
+
+      state.records.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = r.selected === 1 ? 'bg-emerald-50/60 font-medium' : 'hover:bg-slate-50';
+        const codeBadge = (code) =>
+          code === 'all'
+            ? '<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700">all</span>'
+            : '<span class="px-2 py-0.5 rounded bg-orange-50 text-orange-700">gas</span>';
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3">${r.task}</td>
+          <td class="py-2.5 px-3 font-semibold">${r.alt}</td>
+          <td class="py-2.5 px-3">${r.selected === 1 ? '<span class="text-emerald-700 font-bold">1 (選択)</span>' : '0'}</td>
+          <td class="py-2.5 px-3">${codeBadge(r.cost)}</td>
+          <td class="py-2.5 px-3">${codeBadge(r.disaster)}</td>
+          <td class="py-2.5 px-3">${codeBadge(r.safety)}</td>
+          <td class="py-2.5 px-3">${codeBadge(r.usability)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startExperiment() {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      state.subjectId = `CB-${rand}`;
+      state.currentTask = 0;
+      state.records = [];
+
+      document.getElementById('subject-badge').textContent = `ID: ${state.subjectId}`;
+      document.getElementById('screen-results').classList.add('hidden');
+      document.getElementById('screen-task').classList.remove('hidden');
+
+      renderTask();
+    }
+
+    // イベントリスナー
+    document.getElementById('btn-choose-a').addEventListener('click', () => recordChoice('A'));
+    document.getElementById('btn-choose-b').addEventListener('click', () => recordChoice('B'));
+    document.getElementById('btn-choose-none').addEventListener('click', () => recordChoice('NONE'));
+    document.getElementById('btn-restart').addEventListener('click', startExperiment);
+
+    document.getElementById('btn-download-csv').addEventListener('click', () => {
+      const headers = ['Subject_ID', 'Task', 'Alt', 'Selected', 'Raw_Choice', 'Cost', 'Disaster', 'Safety', 'Usability'];
+      const rows = state.records.map(r => [
+        r.subjectId, r.task, r.alt, r.selected, r.choiceLabel, r.cost, r.disaster, r.safety, r.usability
+      ].join(','));
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.subjectId}_conjoint_data.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // 読み込み時に即時スタート
+    window.addEventListener('DOMContentLoaded', startExperiment);
+  </script>
+</body>
+</html>
