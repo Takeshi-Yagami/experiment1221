@@ -359,6 +359,70 @@
     const comparisonTbody = document.getElementById('comparison-tbody');
 
     // ==============================
+    // ヘルパー関数
+    // ==============================
+    function generateSubjectId() {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `SUBJ-${rand}`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getLabels() {
+      if (state.group === 'A') {
+        return { left: 'オール電化', right: 'ガス併用' };
+      }
+      return { left: 'プランA', right: 'プランB' };
+    }
+
+    function showScreen(targetKey, badgeText) {
+      Object.entries(screens).forEach(([key, el]) => {
+        if (key === targetKey) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      if (headerBadge && badgeText) {
+        headerBadge.textContent = badgeText;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateSliderDisplay(val) {
+      const num = parseFloat(val);
+      const { left, right } = getLabels();
+      scoreDisplay.textContent = num > 0 ? `+${num.toFixed(1)}` : num.toFixed(1);
+
+      if (num === 0) {
+        scoreText.textContent = 'どちらも同じくらい（釣り合っている）';
+        scoreText.className = 'mt-1 text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
+        scoreDisplay.className = 'text-3xl sm:text-4xl font-bold tabular-nums text-slate-700';
+      } else if (num < 0) {
+        const strength = Math.abs(num) >= 4 ? 'かなり' : Math.abs(num) >= 2 ? 'やや' : 'わずかに';
+        scoreText.textContent = `${strength}「${left}」が有利`;
+        scoreText.className = 'mt-1 text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700';
+        scoreDisplay.className = 'text-3xl sm:text-4xl font-bold tabular-nums text-blue-700';
+      } else {
+        const strength = num >= 4 ? 'かなり' : num >= 2 ? 'やや' : 'わずかに';
+        scoreText.textContent = `${strength}「${right}」が有利`;
+        scoreText.className = 'mt-1 text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-orange-50 text-orange-700';
+        scoreDisplay.className = 'text-3xl sm:text-4xl font-bold tabular-nums text-orange-700';
+      }
+    }
+
+    slider.addEventListener('input', (e) => {
+      updateSliderDisplay(e.target.value);
+    });
+
+    // ==============================
     // 実験開始（ランダム割り付けで即座にフェーズ1へ）
     // ==============================
     function startExperiment() {
