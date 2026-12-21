@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>住宅設備 逐次提示実験（最低構成）</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 16px;
+      line-height: 1.6;
+      color: #222;
+      background: #fafafa;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      vertical-align: top;
+      text-align: left;
+      width: 40%;
+    }
+    th:first-child, td:first-child {
+      width: 20%;
+      background: #f5f5f5;
+      font-weight: bold;
+    }
+    .is-new {
+      background: #fffbe6;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      background: #f59e0b;
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 4px;
+    }
+    .slider-box {
+      margin: 24px 0 12px;
+      text-align: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin: 10px 0;
+    }
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #555;
+    }
+    .score-val {
+      font-weight: bold;
+      font-size: 18px;
+      margin-top: 6px;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    button.secondary {
+      background: #6b7280;
+      margin-left: 8px;
+    }
+    .hidden {
+      display: none;
+    }
+    .meta {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 本実験（フェーズ1〜4） -->
+  <div id="step-exp" class="card">
+    <div class="meta" id="phase-indicator">フェーズ 1 / 4</div>
+    <p>情報が1つずつ追加されます。現時点の印象で、どちらが有利だと思うかスライダーで答えてください。</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>項目</th>
+          <th id="col-a"></th>
+          <th id="col-b"></th>
+        </tr>
+      </thead>
+      <tbody id="info-tbody"></tbody>
+    </table>
+
+    <div class="slider-box">
+      <div class="slider-labels">
+        <span id="lbl-left"></span>
+        <span>0：釣り合い</span>
+        <span id="lbl-right"></span>
+      </div>
+      <input type="range" id="score-slider" min="-5" max="5" step="0.5" value="0" />
+      <div class="score-val" id="score-display">現在の評価: 0</div>
+    </div>
+
+    <div style="text-align: right; margin-top: 16px;">
+      <button id="btn-next">次へ</button>
+    </div>
+  </div>
+
+  <!-- 事後質問（ラベルなし群のみ表示） -->
+  <div id="step-post" class="card hidden">
+    <h3>事後質問</h3>
+    <p>実は左側は<strong>「オール電化」</strong>、右側は<strong>「ガス併用」</strong>のことでした。</p>
+    <p><strong>Q. どの情報の段階で「オール電化だ」と気づきましたか？</strong></p>
+    <div id="q-notice-options"></div>
+    <div style="text-align: right; margin-top: 16px;">
+      <button id="btn-post-done">結果を見る</button>
+    </div>
+  </div>
+
+  <!-- 結果・データ出力 -->
+  <div id="step-result" class="card hidden">
+    <h3>結果（ロング形式データ）</h3>
+    <div class="meta" id="result-meta"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>t</th>
+          <th>追加要素</th>
+          <th>Score_Y</th>
+          <th>Delta_Y</th>
+        </tr>
+      </thead>
+      <tbody id="result-tbody"></tbody>
+    </table>
+    <div style="margin-top: 16px;">
+      <button id="btn-csv">CSVダウンロード</button>
+      <button id="btn-restart" class="secondary">最初からやり直す</button>
+    </div>
+  </div>
+
+  <script>
+    const ITEMS = [
+      {
+        key: "cost",
+        label: "費用",
+        a: "〇 毎月の光熱費が安い<br>× 初期費用が高い",
+        b: "〇 初期費用が安い<br>× 毎月の光熱費が高め"
+      },
+      {
+        key: "disaster",
+        label: "災害",
+        a: "〇 タンクの水を非常用に使える<br>× 停電すると全て止まる",
+        b: "〇 停電時もガスが使える場合がある<br>× 非常用の備蓄水はない"
+      },
+      {
+        key: "safety",
+        label: "安全・手間",
+        a: "〇 火を使わず安全・掃除が楽<br>× 故障時の修理代が高め",
+        b: "〇 普及しており修理・交換が安い<br>× 火を使う・掃除の手間がある"
+      },
+      {
+        key: "comfort",
+        label: "使い勝手",
+        a: "〇 熱効率が良く空気が汚れない<br>× お湯切れリスク・設置場所が必要",
+        b: "〇 お湯切れなし・省スペース<br>× 熱効率がやや劣る"
+      }
+    ];
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let isLabeled, order, phase, prevScore, rows, noticeKey;
+
+    function init() {
+      // 開いた瞬間にランダム割り付け
+      isLabeled = Math.random() < 0.5;
+      order = shuffle(ITEMS);
+      phase = 0;
+      prevScore = 0;
+      rows = [];
+      noticeKey = "";
+
+      const nameA = isLabeled ? "オール電化" : "プランA";
+      const nameB = isLabeled ? "ガス併用" : "プランB";
+      document.getElementById("col-a").textContent = nameA;
+      document.getElementById("col-b").textContent = nameB;
+      document.getElementById("lbl-left").textContent = `-5：完全に${nameA}有利`;
+      document.getElementById("lbl-right").textContent = `+5：完全に${nameB}有利`;
+
+      document.getElementById("step-exp").classList.remove("hidden");
+      document.getElementById("step-post").classList.add("hidden");
+      document.getElementById("step-result").classList.add("hidden");
+
+      renderPhase();
+    }
+
+    function renderPhase() {
+      document.getElementById("phase-indicator").textContent = `フェーズ ${phase + 1} / 4`;
+      const tbody = document.getElementById("info-tbody");
+      tbody.innerHTML = "";
+
+      for (let i = 0; i <= phase; i++) {
+        const item = order[i];
+        const tr = document.createElement("tr");
+        if (i === phase) tr.className = "is-new";
+        const newTag = i === phase ? '<span class="badge">新規</span>' : "";
+        tr.innerHTML = `<td>${item.label}${newTag}</td><td>${item.a}</td><td>${item.b}</td>`;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById("score-slider").value = prevScore;
+      updateSliderLabel(prevScore);
+    }
+
+    function updateSliderLabel(val) {
+      const n = Number(val);
+      const sign = n > 0 ? `+${n}` : `${n}`;
+      document.getElementById("score-display").textContent = `現在の評価: ${sign}`;
+    }
+
+    document.getElementById("score-slider").addEventListener("input", (e) => {
+      updateSliderLabel(e.target.value);
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      const val = Number(document.getElementById("score-slider").value);
+      const item = order[phase];
+      rows.push({
+        t: phase + 1,
+        added: item.label,
+        addedKey: item.key,
+        scoreY: val,
+        deltaY: Number((val - prevScore).toFixed(2))
+      });
+      prevScore = val;
+      phase++;
+
+      if (phase < 4) {
+        renderPhase();
+      } else if (!isLabeled) {
+        showPost();
+      } else {
+        showResult();
+      }
+    });
+
+    function showPost() {
+      document.getElementById("step-exp").classList.add("hidden");
+      document.getElementById("step-post").classList.remove("hidden");
+      const wrap = document.getElementById("q-notice-options");
+      wrap.innerHTML = "";
+
+      const opts = [
+        ...order.map((item, idx) => ({ value: item.label, text: `フェーズ${idx + 1}：${item.label}` })),
+        { value: "気づかなかった", text: "最後まで気づかなかった" }
+      ];
+      opts.forEach((o, i) => {
+        const div = document.createElement("div");
+        div.innerHTML = `<label><input type="radio" name="notice" value="${o.value}" ${i === 0 ? "checked" : ""}> ${o.text}</label>`;
+        wrap.appendChild(div);
+      });
+    }
+
+    document.getElementById("btn-post-done").addEventListener("click", () => {
+      const checked = document.querySelector('input[name="notice"]:checked');
+      noticeKey = checked ? checked.value : "";
+      showResult();
+    });
+
+    function showResult() {
+      document.getElementById("step-exp").classList.add("hidden");
+      document.getElementById("step-post").classList.add("hidden");
+      document.getElementById("step-result").classList.remove("hidden");
+
+      const cond = isLabeled ? "ラベルあり（オール電化／ガス併用）" : "ラベルなし（プランA／プランB）";
+      const noticeText = isLabeled ? "" : ` ／ 気づいた段階: ${noticeKey}`;
+      document.getElementById("result-meta").textContent = `割り付け条件: ${cond}${noticeText}`;
+
+      const tbody = document.getElementById("result-tbody");
+      tbody.innerHTML = "";
+      rows.forEach((r) => {
+        const tr = document.createElement("tr");
+        const dy = r.deltaY > 0 ? `+${r.deltaY}` : `${r.deltaY}`;
+        tr.innerHTML = `<td>${r.t}</td><td>${r.added}</td><td>${r.scoreY}</td><td>${dy}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("btn-csv").addEventListener("click", () => {
+      const header = "Label,Phase_t,Added,Score_Y,Delta_Y,Notice_Phase\n";
+      const lines = rows.map(r => `${isLabeled ? 1 : 0},${r.t},${r.added},${r.scoreY},${r.deltaY},${noticeKey}`).join("\n");
+      const blob = new Blob(["\uFEFF" + header + lines], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "experiment_result.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btn-restart").addEventListener("click", init);
+
+    init();
+  </script>
+</body>
+</html>
